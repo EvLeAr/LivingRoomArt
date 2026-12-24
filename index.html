@@ -163,12 +163,12 @@ function parse(txt){const m=new Map();let bad=0,seen=0;
  for(const x of txt.toUpperCase().matchAll(/\bART\s+([A-Z0-9]{5})((?:\s+\d{1,2}[HR])+)\s+END\b/g)){seen++;const b={};let ok=true,h=0,r=0;
   for(const p of x[2].trim().split(/\s+/)){const q=p.match(/(\d+)([HR])/),n=+q[1];if(n<1||n>N||n in b)ok=false;b[n]=q[2];q[2]==='H'?h++:r++}
   if(!ok||h>MAX||r>MAX){bad++;continue}m.delete(x[1]);m.set(x[1],b)}
- const starts=(txt.match(/\bART\s+[A-Z0-9]{5}\s+\d/gi)||[]).length;
- return{all:[...m.values()],bad:bad+Math.max(0,starts-seen)}}
+ const starts=(txt.match(/\bART\s+[A-Z0-9]{5}\s+\d/gi)||[]).length,old=(txt.match(/\bART\s+[A-Z0-9]{5}\s+\d{1,2}[HR]\d/gi)||[]).length;
+ return{all:[...m.values()],bad:Math.max(0,bad+Math.max(0,starts-seen)-old),old}}
 const sorts={have:['h','Ranked by how many students want it in their living room.'],rid:['r','Ranked by how many students would get rid of it.'],split:['c','Ranked by the smaller of the two counts. A work ranks high only if some students want it and others would throw it out.'],quiet:['q','Ranked by both counts together, smallest first. Nobody chose anything for these.']};
 function results(){
- const{all,bad}=parse(S.paste),n=all.length;$('out').hidden=!n;$('made').hidden=!(S.demo&&n);
- const st=(n?`${n} ${n===1?'student':'students'} counted.`:S.paste.trim()?'No complete codes found in this text yet.':'')+(bad?` ${bad} ${bad===1?'code was':'codes were'} left out: damaged or cut off.`:'');$('stat').textContent=st;if(!n)return;
+ const{all,bad,old}=parse(S.paste),n=all.length;$('out').hidden=!n;$('made').hidden=!(S.demo&&n);
+ const st=(n?`${n} ${n===1?'student':'students'} counted.`:S.paste.trim()?'No complete codes found in this text yet.':'')+(bad?` ${bad} ${bad===1?'code was':'codes were'} left out: damaged or cut off.`:'')+(old?` ${old} ${old===1?'code comes':'codes come'} from the earlier dollar version of the game and cannot be counted here.`:'');$('stat').textContent=st;if(!n)return;
  const W=A.map((a,i)=>{const H=all.filter(b=>b[i+1]==='H').length,R=all.filter(b=>b[i+1]==='R').length;return{i,h:H,r:R,c:Math.min(H,R),q:-(H+R)}});
  const by=k=>[...W].sort((a,b)=>b[k]-a[k]||(k==='c'?(b.h+b.r)-(a.h+a.r):0)||a.i-b.i),mx=Math.max(1,...W.map(w=>Math.max(w.h,w.r)));
  const nm=i=>S.names?`${i+1}. ${A[i][0]} <small>${A[i][1]}</small>`:`${i+1}. ${A[i][0]} <small>${B[i]}, ${C[i]}</small>`,pl=x=>x===1?'1 student':x+' students';
